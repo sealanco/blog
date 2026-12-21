@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoverArt from '../../components/CoverArt.astro';
+import { countTags, formatDate, getAllPosts, href, postPath, readingTime, tagSlug } from '../../lib/posts';
+import { TOPICS, getTopic, hexToRgba } from '../../lib/topics';
+
+const posts = await getAllPosts();
+const tagCounts = countTags(posts);
+const usedSlugs = new Set(posts.flatMap((post) => post.data.tags.map(tagSlug)));
+const filters = TOPICS.filter((topic) => usedSlugs.has(topic.slug)).map((topic) => ({
+  ...topic,
+  count: tagCounts.get(topic.slug) ?? 0,
+}));
+const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body), 0);
+---
+
+<BaseLayout
+  title="Writing"
+  description="Every article on sealanco.blog: practical deep dives into GNU/Linux, Emacs, Bash, GNU, C, Python and open source."
+>
+  <header class="page-header">
+    <div class="page-header__grid" aria-hidden="true"></div>
+    <div class="container page-header__inner">
+      <p class="eyebrow" data-reveal><span aria-hidden="true">//</span> the archive</p>
+      <h1 class="page-title" data-reveal style="--reveal-delay: 50ms">Writing<span class="title-dot">.</span></h1>
+      <p class="page-lede" data-reveal style="--reveal-delay: 100ms">
+        Long-ish notes on the tools I use every day. No hot takes, no SEO filler — just things I've built, broken, fixed
+        and thought worth writing down.
+      </p>
+      <dl class="page-stats" data-reveal style="--reveal-delay: 150ms">
+        <div><dt>Articles</dt><dd>{String(posts.length).padStart(2, '0')}</dd></div>
+        <div><dt>Topics</dt><dd>{String(usedSlugs.size).padStart(2, '0')}</dd></div>
+        <div><dt>Reading time</dt><dd>{totalMinutes} min</dd></div>
+        <div><dt>Paywall</dt><dd>None</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <section class="section section--tight" aria-label="All posts">
+    <div class="container">
+      <div class="filter-bar" data-filter-bar role="group" aria-label="Filter posts by topic" data-reveal>
+        <button class="filter-chip is-active" type="button" data-filter="all" data-filter-label="all topics" aria-pressed="true">
+          All <span>{posts.length}</span>
+        </button>
+        {
+          filters.map((topic) => (
+            <button
+              class="filter-chip"
+              type="button"
+              data-filter={topic.slug}
+              data-filter-label={topic.label}
+              aria-pressed="false"
+              style={`--topic:${topic.color}`}
+            >
+              {topic.label} <span>{topic.count}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="filter-status" data-filter-status aria-live="polite">Showing all {posts.length} articles</p>
+
+      <div class="archive">
+        {
+          posts.map((post, i) => {
+            const primary = getTopic(post.data.tags[0]);
+            const style = `--topic:${primary.color}; --topic-soft:${hexToRgba(primary.color, 0.13)}; --reveal-delay:${Math.min(i, 5) * 55}ms;`;
+            const tagsAttr = post.data.tags.map(tagSlug).join(' ');
+            return (
+              <article class="archive-item" data-post data-tags={tagsAttr} style={style} data-reveal>
+                <a class="archive-item__thumb" href={href(postPath(post))} tabindex="-1" aria-hidden="true">
+                  <CoverArt tag={post.data.tags[0]} size="mini" />
+                </a>
+                <div class="archive-item__main">
+                  <div class="archive-item__meta">
+                    <span class="topic-tag"><span class="topic-tag__dot"></span>{primary.label}</span>
+                    <span class="meta-sep" aria-hidden="true">/</span>
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                    <span class="meta-sep" aria-hidden="true">/</span>
+                    <span>{readingTime(post.body)} min read</span>
+                  </div>
+                  <h2 class="archive-item__title">
+                    <a href={href(postPath(post))}>{post.data.title}</a>
+                  </h2>
+                  <p class="archive-item__desc">{post.data.description}</p>
+                  <ul class="tag-list" aria-label="Tags">
+                    {post.data.tags.map((tag) => <li>#{tag}</li>)}
+                  </ul>
+                </div>
+                <a class="archive-item__arrow" href={href(postPath(post))} aria-label={`Read ${post.data.title}`}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+                </a>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <div class="archive-foot" data-reveal>
+        <p>That's everything so far. New notes land every few weeks — <a href={href('/rss.xml')}>follow via RSS</a> to catch them first.</p>
+        <a class="btn btn--ghost" href={href('/topics/')}>Browse by topic <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-post]'));
+
+  if (bar && status && items.length > 0) {
+    bar.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+      if (!button) return;
+      const filter = button.dataset.filter ?? 'all';
+      const label = button.dataset.filterLabel ?? filter;
+
+      bar.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((chip) => {
+        const isActive = chip === button;
+        chip.classList.toggle('is-active', isActive);
+        chip.setAttribute('aria-pressed', String(isActive));
+      });
+
+      let shown = 0;
+      for (const item of items) {
+        const tags = (item.dataset.tags ?? '').split(' ');
+        const show = filter === 'all' || tags.includes(filter);
+        item.hidden = !show;
+        if (show) {
+          shown += 1;
+          item.classList.remove('is-entering');
+          // Restart the entrance animation for items coming back into view.
+          void item.offsetWidth;
+          item.classList.add('is-entering');
+        }
+      }
+
+      status.textContent =
+        filter === 'all'
+          ? `Showing all ${shown} articles`
+          : `Showing ${shown} ${shown === 1 ? 'article' : 'articles'} in ${label}`;
+    });
+  }
+</script>

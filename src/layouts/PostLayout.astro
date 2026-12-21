@@ -1,0 +1,305 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import CoverArt from '../components/CoverArt.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import AuthorCard from '../components/AuthorCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE } from '../lib/site';
+import { absoluteUrl, formatDate, href, postPath, readingTime, type Post } from '../lib/posts';
+import { getTopic, hexToRgba } from '../lib/topics';
+
+interface Props {
+  post: Post;
+  headings: { depth: number; slug: string; text: string }[];
+  newer?: Post;
+  older?: Post;
+  related: Post[];
+}
+
+const { post, headings, newer, older, related } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+const primary = getTopic(tags[0]);
+const minutes = readingTime(post.body);
+const coverStyle = `--topic:${primary.color}; --topic-soft:${hexToRgba(primary.color, 0.16)};`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  tags={tags.map((tag) => getTopic(tag).label)}
+>
+  <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
+
+  <article class="post" data-article>
+    <header class="post-header container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={href('/')}>Home</a>
+        <span aria-hidden="true">/</span>
+        <a href={href('/writing/')}>Writing</a>
+        <span aria-hidden="true">/</span>
+        <a href={href(`/topics/${primary.slug}/`)}>{primary.label}</a>
+      </nav>
+
+      <div class="post-header__meta">
+        <a class="topic-pill" href={href(`/topics/${primary.slug}/`)} style={coverStyle}>
+          <span class="topic-pill__glyph" aria-hidden="true">{primary.glyph}</span>
+          {primary.label}
+        </a>
+        <span class="post-header__meta-item">
+          <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        </span>
+        <span class="post-header__meta-item">{minutes} min read</span>
+      </div>
+
+      <h1 class="post-title">{title}</h1>
+      <p class="post-lede">{description}</p>
+
+      <div class="post-byline">
+        <a class="byline-avatar" href={href('/about/')} aria-hidden="true" tabindex="-1">{SITE.initials}</a>
+        <div class="byline-text">
+          <span class="byline-author">By <a href={href('/about/')} rel="author">{SITE.author}</a></span>
+          <span class="byline-details">
+            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+            <span aria-hidden="true">·</span>
+            {minutes} min read
+            {
+              updatedDate && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+                </>
+              )
+            }
+          </span>
+        </div>
+        <button class="copy-link" type="button" data-copy-link data-url={absoluteUrl(postPath(post))}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.23"></path>
+            <path d="M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07l1.42-1.42"></path>
+          </svg>
+          <span data-copy-link-label>Copy link</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="container post-cover-wrap" data-reveal>
+      <CoverArt tag={tags[0]} size="hero" />
+    </div>
+
+    <div class="container post-layout">
+      <div class="post-main">
+        <TableOfContents headings={headings} variant="mobile" />
+        <div class="prose" data-article-body>
+          <slot />
+        </div>
+
+        <footer class="post-footer">
+          <div class="post-tags">
+            <span class="post-tags__label">Filed under</span>
+            <ul class="tag-list tag-list--lg">
+              {
+                tags.map((tag) => {
+                  const topic = getTopic(tag);
+                  return (
+                    <li>
+                      <a href={href(`/topics/${topic.slug}/`)} style={`--topic:${topic.color}`}>#{topic.label.toLowerCase()}</a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+
+          <div class="license-note">
+            <span class="license-note__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.4"></circle>
+                <path d="M9.4 9.4a3.1 3.1 0 0 1 5 .8M14.6 14.6a3.1 3.1 0 0 1-5-.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                <path d="m8.2 13.1 2.1-2.1v4.2M15.8 10.9l-2.1 2.1V8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+            <p>
+              <strong>Free to share, remix and build upon.</strong> This article is published under
+              <a href={SITE.license.url} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>; code snippets are
+              <a href={SITE.codeLicense.url} target="_blank" rel="noopener noreferrer">MIT</a>. Attribution is appreciated.
+            </p>
+          </div>
+        </footer>
+
+        <AuthorCard />
+      </div>
+
+      <div class="post-aside">
+        <TableOfContents headings={headings} variant="desktop" />
+        <div class="aside-card">
+          <p class="aside-card__title"><span aria-hidden="true">//</span> colophon</p>
+          <p>Written by {SITE.author}. Edited in GNU Emacs. No trackers, no ads, no noise.</p>
+          <a class="text-link" href={href('/license/')}>License &amp; reuse <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {
+    (newer || older) && (
+      <nav class="container post-pager" aria-label="More posts">
+        {newer ? (
+          <a class="pager-card pager-card--newer" href={href(postPath(newer))}>
+            <span class="pager-card__eyebrow"><span aria-hidden="true">←</span> Newer</span>
+            <span class="pager-card__title">{newer.data.title}</span>
+            <span class="pager-card__topic">{getTopic(newer.data.tags[0]).label}</span>
+          </a>
+        ) : (
+          <span class="pager-card pager-card--empty" aria-hidden="true"></span>
+        )}
+        {older ? (
+          <a class="pager-card pager-card--older" href={href(postPath(older))}>
+            <span class="pager-card__eyebrow">Older <span aria-hidden="true">→</span></span>
+            <span class="pager-card__title">{older.data.title}</span>
+            <span class="pager-card__topic">{getTopic(older.data.tags[0]).label}</span>
+          </a>
+        ) : (
+          <span class="pager-card pager-card--empty" aria-hidden="true"></span>
+        )}
+      </nav>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="section related" aria-labelledby="related-title">
+        <div class="container">
+          <header class="section-head" data-reveal>
+            <div>
+              <p class="eyebrow"><span aria-hidden="true">//</span> keep reading</p>
+              <h2 class="section-head__title" id="related-title">Related notes</h2>
+            </div>
+            <a class="text-link" href={href('/writing/')}>All writing <span aria-hidden="true">→</span></a>
+          </header>
+          <div class="post-grid">
+            {related.map((item, index) => <PostCard post={item} revealDelay={index * 70} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script>
+  // Reading progress + table-of-contents scroll spy.
+  const articleBody = document.querySelector<HTMLElement>('[data-article-body]');
+  const progressBar = document.querySelector<HTMLElement>('[data-reading-progress]');
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+
+  if (articleBody) {
+    const headings = Array.from(articleBody.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const rect = articleBody.getBoundingClientRect();
+      const scrollY = window.scrollY;
+      const start = scrollY + rect.top - window.innerHeight * 0.2;
+      const end = scrollY + rect.bottom - window.innerHeight * 0.82;
+      const progress = Math.min(1, Math.max(0, (scrollY - start) / Math.max(1, end - start)));
+      if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+
+      let currentId = '';
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= 150) currentId = heading.id;
+        else break;
+      }
+      for (const link of tocLinks) {
+        const isActive = currentId !== '' && link.hash === `#${currentId}`;
+        link.classList.toggle('is-active', isActive);
+        if (isActive) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    const requestUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+  }
+
+  // Copy-link button in the article byline.
+  const copyLink = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  const copyLinkLabel = copyLink?.querySelector<HTMLElement>('[data-copy-link-label]');
+
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fall through to the legacy path.
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      // Legacy fallback for browsers without the async Clipboard API.
+      const legacyDocument = document as Document & { execCommand(commandId: string): boolean };
+      const ok = legacyDocument.execCommand('copy');
+      textarea.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  copyLink?.addEventListener('click', async () => {
+    if (!copyLinkLabel) return;
+    const url = copyLink.dataset.url ?? window.location.href;
+    const ok = await copyText(url);
+    copyLinkLabel.textContent = ok ? 'Link copied!' : 'Copy failed';
+    copyLink.classList.toggle('is-copied', ok);
+    window.setTimeout(() => {
+      copyLinkLabel.textContent = 'Copy link';
+      copyLink.classList.remove('is-copied');
+    }, 1800);
+  });
+
+  // Give every fenced code block a stable copy button.
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    if (pre.parentElement?.classList.contains('code-frame')) return;
+    const frame = document.createElement('div');
+    frame.className = 'code-frame';
+    pre.parentNode?.insertBefore(frame, pre);
+    frame.appendChild(pre);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy';
+    button.setAttribute('aria-label', 'Copy code to clipboard');
+    button.textContent = 'Copy';
+    frame.appendChild(button);
+
+    let resetTimer = 0;
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+      const ok = await copyText(code);
+      button.textContent = ok ? 'Copied!' : 'Press Ctrl+C';
+      button.classList.toggle('is-copied', ok);
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.textContent = 'Copy';
+        button.classList.remove('is-copied');
+      }, 1800);
+    });
+  });
+</script>

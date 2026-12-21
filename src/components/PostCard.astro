@@ -1,0 +1,47 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, href, postPath, readingTime } from '../lib/posts';
+import { getTopic, hexToRgba } from '../lib/topics';
+import CoverArt from './CoverArt.astro';
+
+interface Props {
+  post: Post;
+  index?: number;
+  revealDelay?: number;
+}
+
+const { post, index, revealDelay = 0 } = Astro.props;
+const { title, description, pubDate, tags, draft } = post.data;
+const primary = getTopic(tags[0]);
+const minutes = readingTime(post.body);
+const style = `--topic:${primary.color}; --topic-soft:${hexToRgba(primary.color, 0.14)}; --reveal-delay:${revealDelay}ms;`;
+---
+
+<article class="post-card" style={style} data-reveal>
+  <a class="post-card__cover" href={href(postPath(post))} tabindex="-1" aria-hidden="true">
+    <CoverArt tag={tags[0]} index={index} />
+  </a>
+  <div class="post-card__body">
+    <div class="post-card__meta">
+      <span class="topic-tag"><span class="topic-tag__dot"></span>{primary.label}</span>
+      <span class="meta-sep" aria-hidden="true">/</span>
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate, 'short')}</time>
+      <span class="meta-sep" aria-hidden="true">/</span>
+      <span>{minutes} min read</span>
+      {draft && <span class="badge-draft">Draft</span>}
+    </div>
+    <h3 class="post-card__title">
+      <a href={href(postPath(post))}>{title}</a>
+    </h3>
+    <p class="post-card__desc">{description}</p>
+    <div class="post-card__foot">
+      <ul class="tag-list" aria-label="Tags">
+        {tags.slice(0, 3).map((tag) => <li>#{tag}</li>)}
+      </ul>
+      <a class="read-link" href={href(postPath(post))} aria-label={`Read ${title}`}>
+        Read
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+      </a>
+    </div>
+  </div>
+</article>

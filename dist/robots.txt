@@ -1,0 +1,5 @@
+# robots.txt for sealanco.blog
+User-agent: *
+Allow: /
+
+Sitemap: https://sealanco.github.io/blog/sitemap.xml

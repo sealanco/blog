@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+import { href } from '../lib/posts';
+---
+
+<BaseLayout
+  title="About"
+  description="About Sérgio A. A. Coutinho — Portuguese, 45, GNU/Linux user, and the person behind sealanco.blog."
+>
+  <header class="page-header">
+    <div class="page-header__grid" aria-hidden="true"></div>
+    <div class="container page-header__inner">
+      <p class="eyebrow" data-reveal><span aria-hidden="true">//</span> olá</p>
+      <h1 class="page-title page-title--serif" data-reveal style="--reveal-delay: 50ms">
+        I'm <em>Sérgio</em><span class="title-dot">.</span>
+      </h1>
+      <p class="page-lede" data-reveal style="--reveal-delay: 100ms">
+        Portuguese. 45. GNU/Linux user. I write code, read manuals for fun, and believe software should be free — in both
+        senses of the word.
+      </p>
+    </div>
+  </header>
+
+  <section class="section section--tight" aria-label="About Sérgio">
+    <div class="container about-layout">
+      <div class="about-main" data-reveal>
+        <div class="about-block">
+          <h2 class="about-heading"><span class="about-heading__num" aria-hidden="true">01</span> Who I am</h2>
+          <p>
+            I'm <strong>Sérgio A. A. Coutinho</strong>. I live in Portugal, I'm 45 years old, and GNU/Linux is my home
+            operating system. I write most of my code in <strong>C</strong> and <strong>Python</strong>, automate my days
+            with <strong>Bash</strong>, and spend a slightly unreasonable amount of time inside <strong>GNU Emacs</strong>.
+          </p>
+          <p>
+            I care about free software as a matter of principle: the freedom to read, study, change and share the code that
+            runs our lives. Not because proprietary software is automatically evil, but because a computer is a far more
+            interesting thing when you're allowed to look inside it.
+          </p>
+        </div>
+
+        <div class="about-block">
+          <h2 class="about-heading"><span class="about-heading__num" aria-hidden="true">02</span> Why this blog exists</h2>
+          <p>
+            <strong>sealanco.blog</strong> is my public notebook. I learn best by writing things down, and I write best when
+            I imagine a specific person across the table: someone curious, reasonably technical, and allergic to fluff.
+          </p>
+          <p>
+            So the posts here are longer than a tweet and shorter than a book. They are practical, opinionated and built
+            around things I've actually used, broken, fixed or spent a rainy afternoon trying to understand. The subjects
+            are the ones I keep coming back to: GNU/Linux, Emacs, Bash, the GNU tools, C, Python, programming craft and the
+            open-source commons.
+          </p>
+        </div>
+
+        <div class="about-block">
+          <h2 class="about-heading"><span class="about-heading__num" aria-hidden="true">03</span> How this site works</h2>
+          <p>
+            No trackers. No cookies. No pop-ups, newsletter modals or growth hacks. Just static HTML and CSS, a tiny bit of
+            JavaScript for search and reading comfort, fonts served from this domain, and writing released under
+            <a href={SITE.license.url} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+          </p>
+          <p>
+            It is built with <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>, versioned in
+            public on <a href={SITE.repo} target="_blank" rel="noopener noreferrer">GitHub</a>, and hosted with GitHub Pages.
+            Adding a post means dropping a Markdown file into a folder — the way a personal blog ought to work.
+          </p>
+        </div>
+
+        <div class="about-block">
+          <h2 class="about-heading"><span class="about-heading__num" aria-hidden="true">04</span> Colophon</h2>
+          <dl class="colophon-grid">
+            <div><dt>Operating system</dt><dd>GNU/Linux</dd></div>
+            <div><dt>Editor</dt><dd>GNU Emacs</dd></div>
+            <div><dt>Shell</dt><dd>GNU Bash</dd></div>
+            <div><dt>Systems language</dt><dd>C</dd></div>
+            <div><dt>Scripting language</dt><dd>Python</dd></div>
+            <div><dt>Static site</dt><dd>Astro + hand-written CSS</dd></div>
+            <div><dt>Typefaces</dt><dd>Space Grotesk · Newsreader · JetBrains Mono</dd></div>
+            <div><dt>Analytics</dt><dd>None. Zero. Nada.</dd></div>
+          </dl>
+        </div>
+
+        <div class="about-cta">
+          <div>
+            <p class="eyebrow"><span aria-hidden="true">//</span> let's talk</p>
+            <h2>Found something useful? Pass it on.</h2>
+          </div>
+          <div class="about-cta__actions">
+            <a class="btn btn--primary" href={href('/writing/')}>Read the writing</a>
+            <a class="btn btn--ghost" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="about-aside" aria-label="Profile and principles">
+        <div class="profile-card" data-reveal style="--reveal-delay: 80ms">
+          <div class="profile-card__top">
+            <span class="profile-card__avatar" aria-hidden="true">{SITE.initials}</span>
+            <div>
+              <p class="profile-card__name">{SITE.author}</p>
+              <p class="profile-card__role">GNU/Linux user · curious human</p>
+            </div>
+          </div>
+          <dl class="profile-card__facts">
+            <div><dt>Location</dt><dd>Portugal</dd></div>
+            <div><dt>Age</dt><dd>45</dd></div>
+            <div><dt>OS</dt><dd>GNU/Linux</dd></div>
+            <div><dt>Editor</dt><dd>GNU Emacs</dd></div>
+            <div><dt>Shell</dt><dd>Bash</dd></div>
+            <div><dt>Languages</dt><dd>C, Python</dd></div>
+            <div><dt>License</dt><dd>CC BY-SA 4.0</dd></div>
+          </dl>
+          <div class="profile-card__status">
+            <span class="status-dot" aria-hidden="true"></span>
+            Still curious after all these years
+          </div>
+        </div>
+
+        <div class="principles-card" data-reveal style="--reveal-delay: 140ms">
+          <p class="eyebrow"><span aria-hidden="true">//</span> things I believe</p>
+          <ol class="principles-list">
+            <li><span>01</span>Free software is about freedom, not price.</li>
+            <li><span>02</span>Read the source. Then read it again.</li>
+            <li><span>03</span>Small tools, composed well, beat giant tools.</li>
+            <li><span>04</span>Documentation is part of the product.</li>
+            <li><span>05</span>Share what you learn — especially the mistakes.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

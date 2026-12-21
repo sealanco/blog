@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TerminalHero from '../components/TerminalHero.astro';
+import CoverArt from '../components/CoverArt.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE } from '../lib/site';
+import { countTags, formatDate, getAllPosts, href, postPath, readingTime } from '../lib/posts';
+import { TOPICS, getTopic, hexToRgba } from '../lib/topics';
+
+const allPosts = await getAllPosts();
+const featured = allPosts.find((post) => post.data.featured) ?? allPosts[0];
+const latest = allPosts.filter((post) => post.id !== featured?.id).slice(0, 6);
+const tagCounts = countTags(allPosts);
+const usedTopicCount = new Set(allPosts.flatMap((post) => post.data.tags)).size;
+const year = new Date().getFullYear();
+
+const featuredTopic = featured ? getTopic(featured.data.tags[0]) : null;
+---
+
+<BaseLayout>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero__aurora" aria-hidden="true"></div>
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="hero__eyebrow" data-reveal>
+          <span class="status-dot" aria-hidden="true"></span>
+          Open-source notebook <span class="hero__eyebrow-sep" aria-hidden="true">/</span> Vol. {year}
+        </p>
+        <h1 class="hero__title" data-reveal style="--reveal-delay: 60ms">
+          Linux, código e <em>liberdade.</em>
+        </h1>
+        <p class="hero__lede" data-reveal style="--reveal-delay: 110ms">
+          I'm <strong>Sérgio A. A. Coutinho</strong> — a 45-year-old GNU/Linux user from Portugal. This is where I write
+          about the tools that make computers ours: Emacs, Bash, C, Python and the free-software commons.
+        </p>
+        <div class="hero__actions" data-reveal style="--reveal-delay: 160ms">
+          <a class="btn btn--primary" href={href('/writing/')}>
+            Start reading
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </a>
+          <a class="btn btn--ghost" href={href('/topics/')}>Explore topics</a>
+        </div>
+        <dl class="hero__stats" data-reveal style="--reveal-delay: 210ms">
+          <div>
+            <dt>Deep dives</dt>
+            <dd>{String(allPosts.length).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt>Topics</dt>
+            <dd>{String(usedTopicCount).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt>Trackers</dt>
+            <dd>00</dd>
+          </div>
+          <div>
+            <dt>License</dt>
+            <dd class="hero__stats-license">CC</dd>
+          </div>
+        </dl>
+      </div>
+
+      <TerminalHero />
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        {
+          [0, 1].map(() => (
+            <div class="ticker__group">
+              <span>GNU/Linux</span><i>✦</i>
+              <span>GNU Emacs</span><i>✦</i>
+              <span>Bash</span><i>✦</i>
+              <span>GNU Coreutils</span><i>✦</i>
+              <span>C</span><i>✦</i>
+              <span>Python</span><i>✦</i>
+              <span>Open Source</span><i>✦</i>
+              <span>Free as in freedom</span><i>✦</i>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="section featured" aria-labelledby="featured-title">
+        <div class="container">
+          <header class="section-head" data-reveal>
+            <div>
+              <p class="eyebrow"><span aria-hidden="true">//</span> featured note</p>
+              <h2 class="section-head__title" id="featured-title">Start here</h2>
+            </div>
+            <a class="text-link" href={href('/writing/')}>View all {allPosts.length} posts <span aria-hidden="true">→</span></a>
+          </header>
+
+          <article class="featured-card" data-reveal style={`--topic:${featuredTopic?.color}; --topic-soft:${featuredTopic ? hexToRgba(featuredTopic.color, 0.14) : 'transparent'}; --reveal-delay: 80ms`}>
+            <a class="featured-card__cover" href={href(postPath(featured))} tabindex="-1" aria-hidden="true">
+              <CoverArt tag={featured.data.tags[0]} size="feature" />
+            </a>
+            <div class="featured-card__body">
+              <div class="featured-card__meta">
+                <span class="pick-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.8 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.7 3.1 1.1-6.5L2.7 9.4l6.5-.9L12 2.6Z"></path></svg>
+                  Editor's pick
+                </span>
+                <span class="meta-sep" aria-hidden="true">/</span>
+                <span>{featuredTopic?.label}</span>
+                <span class="meta-sep" aria-hidden="true">/</span>
+                <time datetime={featured.data.pubDate.toISOString()}>{formatDate(featured.data.pubDate)}</time>
+              </div>
+              <h3 class="featured-card__title">
+                <a href={href(postPath(featured))}>{featured.data.title}</a>
+              </h3>
+              <p class="featured-card__desc">{featured.data.description}</p>
+              <ul class="tag-list" aria-label="Tags">
+                {featured.data.tags.slice(0, 4).map((tag) => <li>#{tag}</li>)}
+              </ul>
+              <div class="featured-card__foot">
+                <a class="btn btn--primary" href={href(postPath(featured))}>
+                  Read the article
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+                </a>
+                <span class="featured-card__readtime">{readingTime(featured.body)} min read</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ============ LATEST WRITING ============ -->
+  <section class="section" aria-labelledby="latest-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <div>
+          <p class="eyebrow"><span aria-hidden="true">//</span> fresh from the terminal</p>
+          <h2 class="section-head__title" id="latest-title">Latest writing</h2>
+        </div>
+        <a class="text-link" href={href('/writing/')}>Browse the archive <span aria-hidden="true">→</span></a>
+      </header>
+
+      <div class="post-grid">
+        {
+          latest.map((post, i) => (
+            <PostCard post={post} index={allPosts.findIndex((p) => p.id === post.id) + 1} revealDelay={i * 70} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TOPICS ============ -->
+  <section class="section topics-section" aria-labelledby="topics-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <div>
+          <p class="eyebrow"><span aria-hidden="true">//</span> browse by topic</p>
+          <h2 class="section-head__title" id="topics-title">Pick your rabbit hole.</h2>
+        </div>
+        <a class="text-link" href={href('/topics/')}>All topics <span aria-hidden="true">→</span></a>
+      </header>
+
+      <div class="topic-grid">
+        {
+          TOPICS.map((topic, i) => {
+            const count = tagCounts.get(topic.slug) ?? 0;
+            return (
+              <a
+                class="topic-card"
+                href={href(`/topics/${topic.slug}/`)}
+                style={`--topic:${topic.color}; --topic-soft:${hexToRgba(topic.color, 0.12)}; --reveal-delay:${i * 55}ms;`}
+                data-reveal
+              >
+                <div class="topic-card__top">
+                  <span class="topic-card__glyph" aria-hidden="true">{topic.glyph}</span>
+                  <span class="topic-card__count">{count} {count === 1 ? 'note' : 'notes'} <span aria-hidden="true">↗</span></span>
+                </div>
+                <h3 class="topic-card__title">{topic.label}</h3>
+                <p class="topic-card__blurb">{topic.blurb}</p>
+                <span class="topic-card__cmd" aria-hidden="true"><span>$</span> {topic.terminal}</span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT TEASER ============ -->
+  <section class="section" aria-labelledby="about-title">
+    <div class="container about-teaser" data-reveal>
+      <div class="about-teaser__card">
+        <div class="about-teaser__head">
+          <span class="about-avatar" aria-hidden="true">{SITE.initials}</span>
+          <div>
+            <p class="eyebrow"><span aria-hidden="true">//</span> olá</p>
+            <h2 class="about-teaser__title" id="about-title">The person behind the prompt.</h2>
+          </div>
+        </div>
+        <p>
+          I'm Sérgio — Portuguese, 45, and a GNU/Linux user for whom the command line is not a compromise, it's home. I
+          like software that respects its users, tools that fit in your head, and code that can still be understood six
+          months later.
+        </p>
+        <p>
+          This blog is my public notebook: practical deep dives, honest opinions, and notes from the open-source trenches.
+          Everything here is free to read, share and remix.
+        </p>
+        <a class="btn btn--ghost" href={href('/about/')}>
+          Read the full story
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+        </a>
+      </div>
+
+      <div class="about-teaser__stack">
+        <p class="eyebrow"><span aria-hidden="true">//</span> daily drivers</p>
+        <dl class="stack-list">
+          <div><dt>OS</dt><dd>GNU/Linux <span>free as in freedom</span></dd></div>
+          <div><dt>Editor</dt><dd>GNU Emacs <span>a Lisp machine in an editor's coat</span></dd></div>
+          <div><dt>Shell</dt><dd>Bash <span>strict mode, always</span></dd></div>
+          <div><dt>Systems</dt><dd>C <span>close to the metal</span></dd></div>
+          <div><dt>Scripting</dt><dd>Python <span>readable by default</span></dd></div>
+          <div><dt>Writing</dt><dd>CC BY-SA 4.0 <span>yours to share</span></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

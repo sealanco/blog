@@ -1,0 +1,52 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+  variant?: 'desktop' | 'mobile';
+}
+
+const { headings, variant = 'desktop' } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{
+  items.length >= 2 && variant === 'mobile' && (
+    <details class="toc toc--mobile">
+      <summary>
+        <span><span class="toc__mark" aria-hidden="true">#</span> On this page</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </summary>
+      <nav aria-label="Table of contents (mobile)">
+        <ol>
+          {items.map((heading) => (
+            <li class:list={[`toc__item`, `toc__item--h${heading.depth}`]}>
+              <a href={`#${heading.slug}`} data-toc-link>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  )
+}
+
+{
+  items.length >= 2 && variant === 'desktop' && (
+    <aside class="toc toc--desktop" aria-label="Table of contents">
+      <p class="toc__title"><span class="toc__mark" aria-hidden="true">#</span> On this page</p>
+      <nav>
+        <ol>
+          {items.map((heading) => (
+            <li class:list={['toc__item', `toc__item--h${heading.depth}`]}>
+              <a href={`#${heading.slug}`} data-toc-link>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="toc__foot">
+        <a href="#top" class="toc__top">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m6 11 6-6 6 6"></path></svg>
+          Back to top
+        </a>
+      </div>
+    </aside>
+  )
+}

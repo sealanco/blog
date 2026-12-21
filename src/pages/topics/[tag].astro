@@ -1,0 +1,95 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getAllPosts, href, readingTime, tagSlug, type Post } from '../../lib/posts';
+import { TOPICS, getTopic, hexToRgba, type TopicMeta } from '../../lib/topics';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getAllPosts();
+  const groups = new Map<string, Post[]>();
+
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const slug = tagSlug(tag);
+      if (!slug) continue;
+      const list = groups.get(slug) ?? [];
+      list.push(post);
+      groups.set(slug, list);
+    }
+  }
+
+  return Array.from(groups.entries()).map(([slug, tagPosts]) => ({
+    params: { tag: slug },
+    props: { topic: getTopic(slug), posts: tagPosts },
+  }));
+};
+
+interface Props {
+  topic: TopicMeta;
+  posts: Post[];
+}
+
+const { topic, posts } = Astro.props;
+const style = `--topic:${topic.color}; --topic-soft:${hexToRgba(topic.color, 0.13)}; --topic-glow:${hexToRgba(topic.color, 0.26)};`;
+const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post.body), 0);
+const otherTopics = TOPICS.filter((item) => item.slug !== topic.slug);
+---
+
+<BaseLayout
+  title={`${topic.label} — Topic`}
+  description={`${topic.blurb} ${posts.length} ${posts.length === 1 ? 'article' : 'articles'} on sealanco.blog.`}
+>
+  <header class="page-header topic-header" style={style}>
+    <div class="page-header__grid" aria-hidden="true"></div>
+    <span class="topic-header__watermark" aria-hidden="true">{topic.glyph}</span>
+    <div class="container page-header__inner">
+      <nav class="breadcrumbs" aria-label="Breadcrumb" data-reveal>
+        <a href={href('/')}>Home</a>
+        <span aria-hidden="true">/</span>
+        <a href={href('/topics/')}>Topics</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{topic.label}</span>
+      </nav>
+      <div class="topic-header__title-row" data-reveal style="--reveal-delay: 50ms">
+        <span class="topic-header__glyph" aria-hidden="true">{topic.glyph}</span>
+        <h1 class="page-title">{topic.label}<span class="title-dot">.</span></h1>
+      </div>
+      <p class="page-lede" data-reveal style="--reveal-delay: 100ms">{topic.blurb}</p>
+      <div class="topic-header__meta" data-reveal style="--reveal-delay: 150ms">
+        <span class="topic-header__command" aria-hidden="true"><span>$</span> {topic.terminal}</span>
+        <span>{posts.length} {posts.length === 1 ? 'article' : 'articles'}</span>
+        <span aria-hidden="true">·</span>
+        <span>{totalMinutes} min of reading</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--tight" aria-label={`${topic.label} articles`}>
+    <div class="container">
+      <div class="post-grid">
+        {posts.map((post, i) => <PostCard post={post} revealDelay={i * 70} />)}
+      </div>
+
+      <div class="topic-cross" data-reveal>
+        <p class="eyebrow"><span aria-hidden="true">//</span> keep wandering</p>
+        <h2 class="topic-cross__title">More rabbit holes</h2>
+        <div class="topic-cross__links">
+          {
+            otherTopics.map((item) => (
+              <a
+                class="topic-pill"
+                href={href(`/topics/${item.slug}/`)}
+                style={`--topic:${item.color}; --topic-soft:${hexToRgba(item.color, 0.12)};`}
+              >
+                <span class="topic-pill__glyph" aria-hidden="true">{item.glyph}</span>
+                {item.label}
+                <span class="topic-pill__arrow" aria-hidden="true">→</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,29 @@
+{
+  "name": "sealanco.blog — Linux, código e liberdade",
+  "short_name": "sealanco.blog",
+  "description": "Notes on GNU/Linux, Emacs, Bash, C, Python and open source — by Sérgio A. A. Coutinho.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06080b",
+  "theme_color": "#06080b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

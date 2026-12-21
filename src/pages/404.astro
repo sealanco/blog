@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/posts';
+---
+
+<BaseLayout title="404 — Not found" description="This page wandered off." noindex>
+  <section class="not-found">
+    <div class="not-found__grid" aria-hidden="true"></div>
+    <div class="container not-found__inner">
+      <div class="not-found__terminal" data-reveal>
+        <div class="hero-terminal__bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="hero-terminal__title">bash — 404</span>
+          <span class="hero-terminal__badge">exit 1</span>
+        </div>
+        <div class="not-found__body">
+          <p class="not-found__code" aria-hidden="true">404</p>
+          <pre class="not-found__log"><span class="not-found__prompt">sergio@porto:~$</span> cd /the-page-you-wanted
+bash: cd: /the-page-you-wanted: No such file or directory
+<span class="not-found__prompt">sergio@porto:~$</span> <span class="not-found__hint"># maybe it moved, maybe it never existed</span></pre>
+          <h1 class="not-found__title">This page wandered off.</h1>
+          <p class="not-found__text">
+            Even the best paths get renamed. Let's get you back to something useful — a fresh prompt, a warm cup of café,
+            and the front page.
+          </p>
+          <div class="not-found__actions">
+            <a class="btn btn--primary" href={href('/')}>Back to home</a>
+            <a class="btn btn--ghost" href={href('/writing/')}>Browse writing</a>
+            <button class="btn btn--ghost" type="button" data-search-open>Search the blog</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

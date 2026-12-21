@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { countTags, getAllPosts, href, postPath, tagSlug } from '../../lib/posts';
+import { TOPICS, getTopic, hexToRgba } from '../../lib/topics';
+
+const posts = await getAllPosts();
+const tagCounts = countTags(posts);
+const coreSlugs = new Set(TOPICS.map((topic) => topic.slug));
+const extraTopics = Array.from(tagCounts.keys())
+  .filter((tag) => !coreSlugs.has(tagSlug(tag)))
+  .map((tag) => getTopic(tag));
+
+const topics = [...TOPICS, ...extraTopics]
+  .map((topic, i) => {
+    const topicPosts = posts.filter((post) => post.data.tags.some((tag) => tagSlug(tag) === topic.slug));
+    return { topic, posts: topicPosts, index: i };
+  })
+  .filter((entry) => entry.posts.length > 0);
+
+const totalPosts = posts.length;
+const totalTopics = topics.length;
+---
+
+<BaseLayout
+  title="Topics"
+  description="Browse sealanco.blog by topic: Linux, Emacs, Bash, GNU, C, Python, open source and programming."
+>
+  <header class="page-header">
+    <div class="page-header__grid" aria-hidden="true"></div>
+    <div class="container page-header__inner">
+      <p class="eyebrow" data-reveal><span aria-hidden="true">//</span> the map</p>
+      <h1 class="page-title" data-reveal style="--reveal-delay: 50ms">Topics<span class="title-dot">.</span></h1>
+      <p class="page-lede" data-reveal style="--reveal-delay: 100ms">
+        Eight rabbit holes, one notebook. Pick a corner of the free-software world and start digging — every article is
+        filed under at least one of these.
+      </p>
+      <dl class="page-stats" data-reveal style="--reveal-delay: 150ms">
+        <div><dt>Topics</dt><dd>{String(totalTopics).padStart(2, '0')}</dd></div>
+        <div><dt>Articles</dt><dd>{String(totalPosts).padStart(2, '0')}</dd></div>
+        <div><dt>Threads</dt><dd>∞</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <section class="section section--tight" aria-label="All topics">
+    <div class="container">
+      <div class="topic-showcase-grid">
+        {
+          topics.map(({ topic, posts: topicPosts, index }) => {
+            const style = `--topic:${topic.color}; --topic-soft:${hexToRgba(topic.color, 0.12)}; --topic-glow:${hexToRgba(topic.color, 0.24)}; --reveal-delay:${(index % 4) * 60}ms;`;
+            return (
+              <article class="topic-showcase" style={style} data-reveal>
+                <a class="topic-showcase__head" href={href(`/topics/${topic.slug}/`)}>
+                  <span class="topic-showcase__glyph" aria-hidden="true">{topic.glyph}</span>
+                  <span class="topic-showcase__heading">
+                    <span class="topic-showcase__title">{topic.label}</span>
+                    <span class="topic-showcase__count">{topicPosts.length} {topicPosts.length === 1 ? 'note' : 'notes'}</span>
+                  </span>
+                  <span class="topic-showcase__arrow" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+                  </span>
+                </a>
+                <p class="topic-showcase__blurb">{topic.blurb}</p>
+                <p class="topic-showcase__cmd" aria-hidden="true"><span>$</span> {topic.terminal}</p>
+                <ul class="topic-showcase__posts">
+                  {topicPosts.slice(0, 3).map((post) => (
+                    <li>
+                      <a href={href(postPath(post))}>
+                        <span>{post.data.title}</span>
+                        <span class="topic-showcase__post-arrow" aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {topicPosts.length > 3 && (
+                  <p class="topic-showcase__more">+ {topicPosts.length - 3} more in this topic</p>
+                )}
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

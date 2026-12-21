@@ -1,0 +1,40 @@
+---
+import { getTopic, hexToRgba } from '../lib/topics';
+
+interface Props {
+  tag: string;
+  size?: 'card' | 'feature' | 'hero' | 'mini';
+  index?: number;
+}
+
+const { tag, size = 'card', index } = Astro.props;
+const topic = getTopic(tag);
+const style = `--topic:${topic.color}; --topic-soft:${hexToRgba(topic.color, 0.17)}; --topic-faint:${hexToRgba(topic.color, 0.055)}; --topic-glow:${hexToRgba(topic.color, 0.28)};`;
+---
+
+<div class:list={['cover-art', `cover-art--${size}`]} style={style} aria-hidden="true">
+  <div class="cover-art__grid"></div>
+  <div class="cover-art__glow"></div>
+
+  <div class="cover-art__top">
+    <span class="cover-art__badge">
+      <span class="cover-art__glyph">{topic.glyph}</span>
+      <span>{topic.label}</span>
+    </span>
+    {index !== undefined && <span class="cover-art__index">{String(index).padStart(2, '0')}</span>}
+  </div>
+
+  <span class="cover-art__watermark">{topic.glyph}</span>
+
+  <div class="cover-art__window">
+    <div class="cover-art__bar">
+      <span class="cover-art__dots"><i></i><i></i><i></i></span>
+      <span class="cover-art__path">~/notes/{topic.slug}</span>
+    </div>
+    <div class="cover-art__cmd">
+      <span class="cover-art__prompt">$</span>
+      <span>{topic.terminal}</span>
+    </div>
+    <div class="cover-art__out">{topic.output}</div>
+  </div>
+</div>
