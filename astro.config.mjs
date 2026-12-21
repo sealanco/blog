@@ -8,8 +8,8 @@ const site = process.env.SITE_URL || 'https://sealanco.github.io';
 const base = process.env.BASE_PATH || '/blog';
 
 export default defineConfig({
-  site: 'https://sealanco.github.io',
-  base: '/blog',
+  site: 'https://blog.sealanco.dev',
+  // remove base: '/blog'
   trailingSlash: 'always',
   markdown: {
     shikiConfig: {
